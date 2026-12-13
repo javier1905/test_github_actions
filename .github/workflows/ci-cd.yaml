@@ -2,47 +2,26 @@ name: CI/CD Test
 run-name: Deployment Test
 
 on:
-  push:
-    branches:
-      - staging
-    paths-ignore:
-      - "README.md"
+  workflow_dispatch: 
+ # push:
+ #   branches:
+ #     - staging
+ #   paths-ignore:
+ #     - "README.md"
 
 jobs:
-  ci:
-    runs-on: ubuntu-24.04
-    environment: staging
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: package.json
-          cache: pnpm
-
-      - name: Show versions
-        run: |
-          node --version
-          pnpm --version
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run eslint
-        run: pnpm lint
-
-      - name: Run tests
-        run: pnpm test
-
+  eslint_and_tests:
+    uses: javier1905/github-workflows/.github/workflows/00-test-reusable-workflow.yml@master
+    with:
+        test_one: 'test ONE'        
+        test_two: 'test TEST TWO'
+    secrets: 
+      MY_SECRET: ${{secrets.MY_SECRET}}
+        
   cd:
     runs-on: ubuntu-24.04
     environment: staging
-    needs: ci
+    needs: eslint_and_tests
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
